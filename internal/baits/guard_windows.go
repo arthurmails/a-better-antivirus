@@ -1152,11 +1152,20 @@ func RemoveChildTree(root, name string) (bool, error) {
 	return true, nil
 }
 
-// ownLink: p is exactly one of the person's own folders (Desktop, Documents, Downloads).
+// ownLink: p is one of the person's own folders (Desktop, Documents, Downloads),
+// by the paths Windows gave or by name directly under their profile.
 func (f *bfs) ownLink(p string) bool {
 	for _, d := range f.own {
 		if parts, ok := below(p, d); ok && len(parts) == 0 {
 			return true
+		}
+	}
+	if len(f.roots) > 0 {
+		if parts, ok := below(p, f.roots[0].path); ok && len(parts) == 1 {
+			switch strings.ToLower(parts[0]) {
+			case "documents", "desktop", "downloads":
+				return true
+			}
 		}
 	}
 	return false
